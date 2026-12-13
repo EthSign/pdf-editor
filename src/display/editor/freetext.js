@@ -919,9 +919,23 @@ class FreeTextEditor extends AnnotationEditor {
       };
     }
     const editor = super.deserialize(data, parent, uiManager);
-    editor.#fontSize = data.fontSize;
-    editor.#color = Util.makeHexColor(...data.color);
-    editor.#content = FreeTextEditor.#deserializeContent(data.value || "");
+    const fontSize = Number(data.fontSize);
+    editor.#fontSize =
+      Number.isFinite(fontSize) && fontSize > 0
+        ? Math.min(Math.max(fontSize, 1), 200)
+        : FreeTextEditor._defaultFontSize;
+    const color =
+      Array.isArray(data.color) &&
+      data.color.length >= 3 &&
+      data.color.slice(0, 3).every(c => Number.isFinite(Number(c)))
+        ? data.color
+            .slice(0, 3)
+            .map(c => Math.min(Math.max(Math.round(Number(c)), 0), 255))
+        : [0, 0, 0];
+    editor.#color = Util.makeHexColor(...color);
+    editor.#content = FreeTextEditor.#deserializeContent(
+      typeof data.value === "string" ? data.value : ""
+    );
     if (editor.#content === "") {
       editor.width = 0;
       editor.height = 0;

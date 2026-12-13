@@ -24,7 +24,9 @@ export async function convertTextAnnotation(params: {
   const { fontSize, color } = annotation;
 
   try {
-    return page.drawText(annotation.value, {
+    return page.drawText(
+      typeof annotation.value === "string" ? annotation.value : "",
+      {
       x: x + 2,
       y: y - fontSize,
       lineHeight: fontSize * 1.5,
@@ -53,6 +55,12 @@ export async function convertImageAnnotation(params: {
     const { height, width, x, y } = getAnnotationPosition(annotation);
 
     const { bitmapFile } = annotation;
+    if (
+      typeof bitmapFile !== "string" ||
+      !/^(?:data:image\/|blob:)/i.test(bitmapFile)
+    ) {
+      throw new Error("Blocked disallowed image URL scheme");
+    }
 
     const imageBytes = await fetch(bitmapFile).then((res) => res.arrayBuffer());
 

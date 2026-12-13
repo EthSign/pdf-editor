@@ -633,8 +633,6 @@ class DateEditor extends AnnotationEditor {
 
     super.render();
     this.editorDiv = document.createElement("div");
-    // eslint-disable-next-line no-unsanitized/property
-    this.editorDiv.innerHTML = this.#content || "";
 
     this.editorDiv.className = "internal";
     this.editorDiv.setAttribute("id", this.#editorDivId);
@@ -713,13 +711,13 @@ class DateEditor extends AnnotationEditor {
         );
       }
 
-      this.#setContent();
       this._isDraggable = true;
       this.editorDiv.contentEditable = false;
     } else {
       this._isDraggable = false;
       // this.editorDiv.contentEditable = true;
     }
+    this.#setContent();
 
     if (typeof PDFJSDev !== "undefined" && PDFJSDev.test("TESTING")) {
       this.div.setAttribute("annotation-id", this.annotationElementId);
@@ -882,9 +880,23 @@ class DateEditor extends AnnotationEditor {
       };
     }
     const editor = super.deserialize(data, parent, uiManager);
-    editor.#fontSize = data.fontSize;
-    editor.#color = Util.makeHexColor(...data.color);
-    editor.#content = DateEditor.#deserializeContent(data.value || "");
+    const fontSize = Number(data.fontSize);
+    editor.#fontSize =
+      Number.isFinite(fontSize) && fontSize > 0
+        ? Math.min(Math.max(fontSize, 1), 200)
+        : DateEditor._defaultFontSize;
+    const color =
+      Array.isArray(data.color) &&
+      data.color.length >= 3 &&
+      data.color.slice(0, 3).every(c => Number.isFinite(Number(c)))
+        ? data.color
+            .slice(0, 3)
+            .map(c => Math.min(Math.max(Math.round(Number(c)), 0), 255))
+        : [0, 0, 0];
+    editor.#color = Util.makeHexColor(...color);
+    editor.#content = DateEditor.#deserializeContent(
+      typeof data.value === "string" ? data.value : ""
+    );
     editor.annotationElementId = data.id || null;
     editor.editorId = data.editorId || null;
     editor.#initialData = initialData;
