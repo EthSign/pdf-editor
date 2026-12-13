@@ -231,8 +231,8 @@ const defaultOptions = {
   },
   enableScripting: {
     /** @type {boolean} */
-    value: typeof PDFJSDev === "undefined" || !PDFJSDev.test("CHROME"),
-    kind: OptionKind.VIEWER + OptionKind.PREFERENCE,
+    value: false,
+    kind: OptionKind.VIEWER,
   },
   enableUpdatedAddImage: {
     // We'll probably want to make some experiments before enabling this

@@ -136,6 +136,9 @@ class ImageManager {
       };
       let image;
       if (typeof rawData === "string") {
+        if (!/^(?:data:image\/|blob:)/i.test(rawData)) {
+          throw new Error("Blocked disallowed image URL scheme.");
+        }
         data.url = rawData;
         image = await fetchData(rawData, "blob");
       } else {
